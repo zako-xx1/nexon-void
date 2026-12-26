@@ -1,0 +1,94 @@
+=====================================================
+              NEXON VOID - GAME HUB PROJECT
+                 How we made and merged it
+=====================================================
+
+TEAM (6 members, 2 members on each game)
+-----------------------------------------------------
+Game 1 - Snake        : Muhammad Zakwan (Leader) & Abdullah
+Game 2 - Tic Tac Toe  : Bilal & Talha
+Game 3 - 2048         : Usman & Elaf
+Merging + main menu   : Muhammad Zakwan (Leader)
+
+
+FOLDERS
+-----------------------------------------------------
+Game1_Snake/snake.c              -> Snake, runs on its own
+Game2_TicTacToe/tic_tac_toe.c    -> Tic Tac Toe, runs on its own
+Game3_2048/game_2048.c           -> 2048, runs on its own
+Nexon_Void_Merged/nexon_void.c   -> all 3 games in one program
+                                    with a menu (FINAL FILE)
+
+To run any file: open it in Dev-C++ and press F11.
+
+
+STEP 1 - EACH PAIR MADE THEIR OWN GAME
+-----------------------------------------------------
+Every pair wrote their game as a full program with its
+own main() and tested it alone first.
+
+
+STEP 2 - MERGING INTO ONE FILE (nexon_void.c)
+-----------------------------------------------------
+1. Put all #include lines at the top only once
+   (stdio.h, stdlib.h, string.h, time.h, conio.h, windows.h)
+
+2. Put all #define lines together
+   (SIZE, WIDTH, HEIGHT, MAX_RECORDS)
+
+3. Added the shared things for the hub:
+   - enum Games      -> SNAKE = 1, TICTACTOE = 2, GAME2048 = 3, EXIT = 4
+   - enum Direction  -> UP, DOWN, LEFT, RIGHT
+   - struct Position -> x and y (used by snake)
+   - union Result    -> score (snake), winner (tic tac toe),
+                        bestTile (2048). A union because each
+                        game saves only ONE type of result.
+   - struct Record   -> game number, player name and the union
+   - struct Record records[10] -> array that stores last results
+
+4. Changed main() of every game into a normal function:
+      snake.c        main()  ->  playSnake()
+      tic_tac_toe.c  main()  ->  playTicTacToe()
+      game_2048.c    main()  ->  play2048()
+   A C program can have only ONE main(), so the menu's
+   main() is the only one left.
+
+5. Renamed functions with the same name. Tic Tac Toe and
+   2048 both had initializeBoard() and displayBoard(), which
+   gives a "redefinition" error, so we renamed them:
+      initializeBoard() -> initializeTicBoard()  / initialize2048Board()
+      displayBoard()    -> displayTicBoard()     / display2048Board()
+
+6. Wrote all the function prototypes at the top.
+
+7. Wrote the menu in main() using a do-while loop and switch:
+      1 -> playSnake()
+      2 -> playTicTacToe()
+      3 -> play2048()
+      4 -> showThankYou() and exit
+
+8. After every game the result is saved with addRecord():
+   in the records[] array (shown on the menu) and in the
+   file nexon_void_results.txt
+
+
+CHANGES / FIXES WE MADE WHILE MERGING
+-----------------------------------------------------
+- Tic Tac Toe: added "Play vs Computer" mode. The computer
+  makes a list of empty boxes and picks one with rand().
+- 2048: fixed a bug where [2, 0, 2, 0] did not join into 4.
+  Now each move is 3 steps: slide, merge, slide again.
+- 2048: a new tile now comes ONLY if the board really moved
+  (boardChanged function). Before, the game could freeze
+  when the board was full.
+- Exit: shows a "Thank you for playing Nexon Void" screen.
+
+
+COMMON ERRORS WHILE MERGING
+-----------------------------------------------------
+"multiple definition of main"  -> a game still has main(),
+                                  rename it to playGame()
+"redefinition of displayBoard" -> two games use same name,
+                                  rename one of them
+"undeclared SIZE / WIDTH"      -> #define is missing at top
+=====================================================
